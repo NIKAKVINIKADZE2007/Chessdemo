@@ -81,7 +81,102 @@ bool Board::movePiece(Pos from,Pos to){
         return false;
     }
 
+    std::unique_ptr<Piece> capturedPiece = std::move(grid[to.row][to.col]);
     grid[to.row][to.col] = std::move(grid[from.row][from.col]);
+
+    bool stillcheck=this->isCheck(this->currentTurn);
+
+    if (stillcheck){
+        grid[from.row][from.col] = std::move(grid[to.row][to.col]);
+        grid[to.row][to.col] = std::move(capturedPiece); 
+        return false;
+        
+    }
+
     currentTurn = (currentTurn == Color::White) ? Color::Black : Color::White;
     return true;
+}
+
+
+
+bool Board::isCheck(Color kingColor)const{
+    Pos kingPos{-1, -1};
+    char KingC=(kingColor==Color::White) ? 'K' : 'k';
+    for (int r=0;r<8;r++)
+        for (int c=0;c<8;c++)
+            if (!this->isEmpty({r,c}) && grid[r][c].get()->getSymbol()==KingC){
+                kingPos={r,c};
+            }
+
+    if (!isInside(kingPos)) return false;
+
+  Color enemyColor=(kingColor==Color::White) ? Color::Black : Color::White;
+
+  int straight[4][2]={{-1,0},{1,0},{0,-1},{0,1}};
+
+  for (auto&d:straight){
+    Pos currentPos{kingPos.row+d[0],kingPos.col+d[1]};
+    while (this->isInside(currentPos)){
+        if (!this->isEmpty(currentPos)){
+            if (hasColorAt(currentPos,enemyColor)){
+                char type = std::toupper(grid[currentPos.row][currentPos.col]->getSymbol());
+                    if (type == 'R' || type == 'Q') return true;
+            }
+            // A piece blocks every square farther along this ray.
+            break;
+        }
+        currentPos.row+=d[0];
+        currentPos.col+=d[1];
+    }
+  }
+
+  int diag[4][2]={{1,1},{1,-1},{-1,1},{-1,-1}};
+    for (auto&d:diag){
+        Pos currentPos{kingPos.row+d[0],kingPos.col+d[1]};
+        while (this->isInside(currentPos)){
+            if (!this->isEmpty(currentPos))
+            {
+                if (hasColorAt(currentPos,enemyColor)){
+                    char type = std::toupper(grid[currentPos.row][currentPos.col]->getSymbol());
+                    if (type == 'B' || type == 'Q') return true;
+                }
+                // A piece blocks every square farther along this ray.
+                break;
+            }
+        currentPos.row+=d[0];
+        currentPos.col+=d[1];
+    }
+    }
+
+    int nightJusmp[8][2]={{2,-1},{2,1},{-2,1},{-2,-1},{1,2},{1,-2},{-1,-2},{-1,2}};
+    for (auto& d:nightJusmp){
+         Pos currentPos{kingPos.row+d[0],kingPos.col+d[1]};
+         if (this->isInside(currentPos) && this->hasColorAt(currentPos,enemyColor)){
+            char type=std::toupper(grid[currentPos.row][currentPos.col]->getSymbol());
+            if (type=='N') return true;
+         }
+    }
+
+   int pawnDir = (kingColor == Color::White) ? -1 : 1;
+    for (int dc : {-1, 1}) {
+        Pos p{kingPos.row + pawnDir, kingPos.col + dc};
+        if (isInside(p) && hasColorAt(p, enemyColor) &&
+            std::toupper(grid[p.row][p.col]->getSymbol()) == 'P') {
+            return true;
+        }
+    }
+
+    
+    for (int dr = -1; dr <= 1; ++dr) {
+        for (int dc = -1; dc <= 1; ++dc) {
+            if (dr == 0 && dc == 0) continue;
+            Pos p{kingPos.row + dr, kingPos.col + dc};
+            if (isInside(p) && hasColorAt(p, enemyColor) &&
+                std::toupper(grid[p.row][p.col]->getSymbol()) == 'K') {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }

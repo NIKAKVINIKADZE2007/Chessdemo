@@ -27,6 +27,8 @@ int main() {
 
         if (!board.movePiece(from, to)) {
             std::cout << "Illegal move! Try again.\n";
+        } else if (board.isCheck(board.getTurn())) {
+            std::cout <<"Check!\n";
         }
     }
 

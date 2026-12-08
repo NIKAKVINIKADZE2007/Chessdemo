@@ -27,7 +27,7 @@ public:
 
     Color getColor() const { return color; }
 
-    // Pure virtual functions: every subclass MUST implement these
+
     virtual char getSymbol() const = 0;
     virtual std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const = 0;
 };

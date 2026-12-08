@@ -1,0 +1,21 @@
+
+#include "Piece.h"
+#include <memory>
+
+class Board {
+private:
+    std::unique_ptr<Piece> grid[8][8];
+    Color currentTurn = Color::White;
+
+public:
+    Board();
+
+    bool isInside(Pos p) const;
+    bool isEmpty(Pos p) const;
+    bool hasColorAt(Pos p, Color c) const;
+    Color getTurn() const { return currentTurn; }
+
+    void setupBoard();
+    void printBoard() const;
+    bool movePiece(Pos from, Pos to);
+};

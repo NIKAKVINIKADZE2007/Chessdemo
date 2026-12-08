@@ -8,6 +8,7 @@ bool Board::isInside(Pos p)const {
 
 
 bool Board::isEmpty(Pos p)const {
+    if (!isInside(p)) return false;
     return this->grid[p.row][p.col]==nullptr;
 }
 
@@ -19,7 +20,7 @@ bool Board::hasColorAt(Pos p,Color c)const {
 void Board::setupBoard(){
     for (int r=0;r<8;r++){
         for (int c=0;c<8;c++){
-            grid[r][c]==nullptr;
+            grid[r][c]=nullptr;
         }
     }
 
@@ -45,6 +46,10 @@ void Board::setupBoard(){
     grid[7][5] = std::make_unique<Bishop>(Color::White);
     grid[7][6] = std::make_unique<Knight>(Color::White);
     grid[7][7] = std::make_unique<Rook>(Color::White);
+}
+
+Board::Board() {
+    setupBoard();
 }
 
 

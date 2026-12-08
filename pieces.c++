@@ -1,4 +1,5 @@
 #include"piece.h"
+#include "board.h"
 
 Pawn::Pawn(Color c) : Piece(c) {}
 
@@ -12,16 +13,16 @@ std::vector<Pos> Pawn::getPseudoLegalMoves(Pos from, const Board& board) const{
     int dir=(this->color==Color::White) ? -1 : 1;
     int startRow=(this->color==Color::White) ? 6 : 1;
 
-    Pos oneStep{from.row+1,from.col};
+    Pos oneStep{from.row + dir, from.col};
     if (board.isInside(oneStep) && board.isEmpty(oneStep)) {
         moves.push_back(oneStep);
-        Pos twoStep{from.row+2,from.col};
-         if (from.row=startRow && board.isInside(twoStep) && board.isEmpty(twoStep)) moves.push_back(twoStep);
+        Pos twoStep{from.row + 2 * dir, from.col};
+        if (from.row == startRow && board.isInside(twoStep) && board.isEmpty(twoStep)) moves.push_back(twoStep);
     }
 
     for (int dc:{-1,1}){
         Pos diag{from.row + dir, from.col + dc};
-        if (!board.isInside(diag) && !board.isEmpty(diag) && !board.hasColorAt(diag,this->color))
+        if (board.isInside(diag) && !board.isEmpty(diag) && !board.hasColorAt(diag,this->color))
         {
             moves.push_back(diag);
         }
@@ -58,7 +59,7 @@ std::vector<Pos> Rook::getPseudoLegalMoves(Pos from,const Board& board) const {
 
 
 char Knight::getSymbol() const{
-    return (this->color==Color::White) ? 'K' : 'k';
+    return (this->color==Color::White) ? 'N' : 'n';
 }
 
 
@@ -72,6 +73,7 @@ std::vector<Pos> Knight::getPseudoLegalMoves(Pos from,const Board& board) const 
         Pos currentPos{from.row+d[0],from.col+d[1]};
         if (board.isInside(currentPos) && !board.hasColorAt(currentPos,this->color)) moves.push_back(currentPos);
     }
+    return moves;
 }
 
 
@@ -86,7 +88,7 @@ std::vector<Pos> Bishop::getPseudoLegalMoves(Pos from,const Board& board) const 
      std::vector<Pos> moves;
      int dirs[4][2]={{1,1},{1,-1},{-1,1},{-1,-1}};
      for (auto& d:dirs){
-        Pos currentPos{from.row+d[0],from.col+d[0]};
+        Pos currentPos{from.row+d[0],from.col+d[1]};
         while (board.isInside(currentPos)){
             if (board.isEmpty(currentPos)){
                 moves.push_back(currentPos);
@@ -97,8 +99,8 @@ std::vector<Pos> Bishop::getPseudoLegalMoves(Pos from,const Board& board) const 
             currentPos.row+=d[0];
             currentPos.col+=d[1];
         }
-        return moves;
      }
+     return moves;
 
 }
 

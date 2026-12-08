@@ -1,5 +1,6 @@
 
-#include "Piece.h"
+#pragma once
+#include "piece.h"
 #include <memory>
 
 class Board {

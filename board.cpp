@@ -180,3 +180,16 @@ bool Board::isCheck(Color kingColor)const{
 
     return false;
 }
+
+
+bool Board::hasLegalMove(Color color){
+    for (int r=0;r<8;r++)
+        for (int c=0;c<8;c++){
+            if (hasColorAt({r,c},color)) continue;
+
+            std::vector<Pos> moves=grid[r][c]->getPseudoLegalMoves({r,c},*this);
+
+       
+
+        }
+}

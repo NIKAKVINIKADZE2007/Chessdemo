@@ -11,6 +11,7 @@ private:
 public:
     Board();
 
+    bool hasLegalMove(Color c);
     bool isInside(Pos p) const;
     bool isEmpty(Pos p) const;
     bool hasColorAt(Pos p, Color c) const;

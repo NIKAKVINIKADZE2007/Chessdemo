@@ -11,12 +11,14 @@ private:
 public:
     Board();
 
+    bool isCheckmate(Color c);
     bool hasLegalMove(Color c);
     bool isInside(Pos p) const;
     bool isEmpty(Pos p) const;
     bool hasColorAt(Pos p, Color c) const;
     bool isCheck(Color c) const;
     Color getTurn() const { return currentTurn; }
+    Piece getPieceAt(Pos p);
 
   
     void setupBoard();

@@ -81,6 +81,10 @@ bool Board::movePiece(Pos from,Pos to){
         return false;
     }
 
+    if (!isEmpty(to) && std::toupper(grid[to.row][to.col]->getSymbol()) == 'K') {
+        return false;
+    }
+
     std::unique_ptr<Piece> capturedPiece = std::move(grid[to.row][to.col]);
     grid[to.row][to.col] = std::move(grid[from.row][from.col]);
 
@@ -183,13 +187,41 @@ bool Board::isCheck(Color kingColor)const{
 
 
 bool Board::hasLegalMove(Color color){
-    for (int r=0;r<8;r++)
+    for (int r=0;r<8;r++){
         for (int c=0;c<8;c++){
-            if (hasColorAt({r,c},color)) continue;
+            if (!hasColorAt({r,c},color)) continue;
 
-            std::vector<Pos> moves=grid[r][c]->getPseudoLegalMoves({r,c},*this);
 
-       
+           for (auto& moves:grid[r][c]->getPseudoLegalMoves({r,c},*this)){
+            if (!isEmpty(moves) && std::toupper(grid[moves.row][moves.col]->getSymbol()) == 'K') {
+                continue;
+            }
 
+            std::unique_ptr<Piece> movedTo = std::move(grid[moves.row][moves.col]);
+            grid[moves.row][moves.col]=std::move(grid[r][c]);
+
+            bool isSafe = !this->isCheck(color);
+
+            grid[r][c]=std::move(grid[moves.row][moves.col]);
+            grid[moves.row][moves.col]=std::move(movedTo);
+
+            if (isSafe) return true;
+            }
+        
         }
+    }   
+
+return false;
+}
+
+
+bool Board::isCheckmate(Color c){
+    return isCheck(c) && !hasLegalMove(c);
+}
+
+
+
+Piece* Board::getPieceAt(Pos p){
+    if (!!isInside(p) || isEmpty(p)) return nullptr;
+    return this->grid[p.row][p.col].get();
 }

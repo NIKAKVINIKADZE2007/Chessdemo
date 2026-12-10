@@ -9,6 +9,7 @@ Pos parseSquare(char file, char rank) {
 int main() {
     Board board;
     std::string input;
+    std::string replaygame;
 
     while (true) {
         board.printBoard();
@@ -27,8 +28,30 @@ int main() {
 
         if (!board.movePiece(from, to)) {
             std::cout << "Illegal move! Try again.\n";
-        } else if (board.isCheck(board.getTurn())) {
-            std::cout <<"Check!\n";
+        } else {
+            Color nextTurn = board.getTurn();
+            if (board.isCheckmate(nextTurn)) {
+                board.printBoard();
+                std::cout << "CheckMate\n";
+                std::cout << "Would you like to play again?\n";
+                std::cout << "1. Yes   2. No\n";
+                std::cin >> replaygame;
+
+                if (replaygame == "1" || replaygame == "Yes") {
+                    board.setupBoard();
+                    continue;
+                } else if (replaygame == "2" || replaygame == "No") {
+                    break;
+                } else {
+                    std::cout << "Invalid input. Starting a new game.\n";
+                    board.setupBoard();
+                    continue;
+                }
+            }
+
+            if (board.isCheck(nextTurn)) {
+                std::cout << "Check!\n";
+            }
         }
     }
 

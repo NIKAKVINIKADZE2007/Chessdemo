@@ -1,11 +1,23 @@
 #include"board.h"
 
  std::pair<char, std::string> pieceFiles[]={
-        {'P', "assets/wP.png"}, {'R', "assets/wR.png"}, {'N', "assets/wN.png"},
-        {'B', "assets/wB.png"}, {'Q', "assets/wQ.png"}, {'K', "assets/wK.png"},
-        {'p', "assets/bP.png"}, {'r', "assets/bR.png"}, {'n', "assets/bN.png"},
-        {'b', "assets/bB.png"}, {'q', "assets/bQ.png"}, {'k', "assets/bK.png"}
+        {'P', "assets/wp.png"}, {'R', "assets/wr.png"}, {'N', "assets/wn.png"},
+        {'B', "assets/wb.png"}, {'Q', "assets/wq.png"}, {'K', "assets/wk.png"},
+        {'p', "assets/bp.png"}, {'r', "assets/br2.png"}, {'n', "assets/bn.png"},
+        {'b', "assets/bb.png"}, {'q', "assets/bq.png"}, {'k', "assets/bk.png"}
 };
+
+bool Board::loadPiaces(){
+    for (const auto& [sym, path] : pieceFiles) {
+        if (!textures[sym].loadFromFile(path)) {
+            std::cerr << "Could not load " << path << "\n";
+            return false;
+        }
+        textures[sym].setSmooth(true);
+    }
+    return true;
+
+}
 
 
 bool Board::isInside(Pos p)const {
@@ -60,33 +72,51 @@ Board::Board() {
 
 
 void Board::printBoard(){
-    sf::RenderWindow window(sf::VideoMode({1200, 800}), "Chess SFML");
+    this->loadPiaces();
+    window.create(sf::VideoMode({1200, 800}), "Chess SFML");
 
-    for (const auto& [sym, path] : pieceFiles) {
-        if (!textures[sym].loadFromFile(path)) {
-            std::cerr << "Could not load " << path << "\n";
-            return;
-        }
-        textures[sym].setSmooth(true);
-    }
-
-       while (window.isOpen()) {
+    Pos selectedSquare{-1, -1};
+    while (window.isOpen()) {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
 
-            window.clear(sf::Color(40, 40, 40));
+            if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+                if (mouse->button == sf::Mouse::Button::Left) {
+                    int x = mouse->position.x;
+                    int y = mouse->position.y;
+                    if (x < 200 || x >= 200 + 8 * TILE_SIZE ||
+                        y < 0 || y >= 8 * TILE_SIZE) {
+                        continue;
+                    }
 
+                    int col = (x - 200) / static_cast<int>(TILE_SIZE);
+                    int row = y / static_cast<int>(TILE_SIZE);
+                    Pos clicked{row, col};
 
-            for (int r=0;r<8;r++){
-                for (int c=0;c<8;c++){
-                    Pos pos{r,c};
-                    drawSquare(pos);
+                    if (selectedSquare.row==-1){
+                        if (this->hasColorAt(clicked,this->getTurn())){
+                            selectedSquare=clicked;
+                            std::cout<<"selected"<<selectedSquare.row;
+                        }
+                    }else{
+                        std::cout<<"selected 2";
+                        this->movePiece(selectedSquare,clicked);
+                        selectedSquare={-1,-1};
+                    }
                 }
             }
         }
 
+        window.clear(sf::Color(40, 40, 40));
+        for (int r=0;r<8;r++){
+            for (int c=0;c<8;c++){
+                drawSquare({r,c});
+            }
+        }
+
+        
 
         window.display();
     }
@@ -258,7 +288,7 @@ bool Board::isCheckmate(Color c){
 
 
 char Board::getPieceAt(Pos p) const{
-    if (!!isInside(p) || isEmpty(p)) return '.';
+    if (!isInside(p) || isEmpty(p)) return '.';
     return this->grid[p.row][p.col]->getSymbol();
 }
 
@@ -275,7 +305,7 @@ void Board::drawSquare(Pos pos){
     sf::Sprite sprite(textures.at(sym));
     sf::Vector2u texSize = textures.at(sym).getSize();
     sprite.setScale({TILE_SIZE / texSize.x, TILE_SIZE / texSize.y});
-    sprite.setPosition({pos.row * TILE_SIZE, pos.col * TILE_SIZE});
+    sprite.setPosition({200 + pos.col * TILE_SIZE, pos.row * TILE_SIZE});
     window.draw(sprite);
 
 }

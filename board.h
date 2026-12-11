@@ -23,6 +23,7 @@ public:
     bool isEmpty(Pos p) const;
     bool hasColorAt(Pos p, Color c) const;
     bool isCheck(Color c) const;
+    bool loadPiaces();
     Color getTurn() const { return currentTurn; }
     char getPieceAt(Pos p) const;
     

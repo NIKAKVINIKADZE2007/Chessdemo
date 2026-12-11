@@ -1,6 +1,12 @@
 #include"board.h"
-#include <iostream>
-#include <algorithm>
+
+ std::pair<char, std::string> pieceFiles[]={
+        {'P', "assets/wP.png"}, {'R', "assets/wR.png"}, {'N', "assets/wN.png"},
+        {'B', "assets/wB.png"}, {'Q', "assets/wQ.png"}, {'K', "assets/wK.png"},
+        {'p', "assets/bP.png"}, {'r', "assets/bR.png"}, {'n', "assets/bN.png"},
+        {'b', "assets/bB.png"}, {'q', "assets/bQ.png"}, {'k', "assets/bK.png"}
+};
+
 
 bool Board::isInside(Pos p)const {
     return p.col>=0 && p.col<8 && p.row>=0 && p.row<8;
@@ -53,12 +59,42 @@ Board::Board() {
 }
 
 
-void Board::printBoard() const {
-    std::cout << "\n";
+void Board::printBoard(){
+    sf::RenderWindow window(sf::VideoMode({1200, 800}), "Chess SFML");
+
+    for (const auto& [sym, path] : pieceFiles) {
+        if (!textures[sym].loadFromFile(path)) {
+            std::cerr << "Could not load " << path << "\n";
+            return;
+        }
+        textures[sym].setSmooth(true);
+    }
+
+       while (window.isOpen()) {
+        while (const auto event = window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                window.close();
+            }
+
+            window.clear(sf::Color(40, 40, 40));
+
+
+            for (int r=0;r<8;r++){
+                for (int c=0;c<8;c++){
+                    Pos pos{r,c};
+                    drawSquare(pos);
+                }
+            }
+        }
+
+
+        window.display();
+    }
     for (int r = 0; r < 8; ++r) {
         std::cout << (8 - r) << "  ";
         for (int c = 0; c < 8; ++c) {
             if (grid[r][c]) {
+
                 std::cout << grid[r][c]->getSymbol() << ' ';
             } else {
                 std::cout << ". ";
@@ -221,7 +257,25 @@ bool Board::isCheckmate(Color c){
 
 
 
-Piece* Board::getPieceAt(Pos p){
-    if (!!isInside(p) || isEmpty(p)) return nullptr;
-    return this->grid[p.row][p.col].get();
+char Board::getPieceAt(Pos p) const{
+    if (!!isInside(p) || isEmpty(p)) return '.';
+    return this->grid[p.row][p.col]->getSymbol();
+}
+
+
+void Board::drawSquare(Pos pos){
+    sf::RectangleShape square({TILE_SIZE, TILE_SIZE});
+    square.setFillColor((pos.row + pos.col) % 2 == 0 ? lightSquare : darkSquare);
+    square.setPosition({200 + pos.col * TILE_SIZE, pos.row * TILE_SIZE});
+    this->window.draw(square);
+
+    char sym=this->getPieceAt(pos);
+
+    if (sym=='.') return;
+    sf::Sprite sprite(textures.at(sym));
+    sf::Vector2u texSize = textures.at(sym).getSize();
+    sprite.setScale({TILE_SIZE / texSize.x, TILE_SIZE / texSize.y});
+    sprite.setPosition({pos.row * TILE_SIZE, pos.col * TILE_SIZE});
+    window.draw(sprite);
+
 }

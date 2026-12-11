@@ -1,5 +1,11 @@
 #pragma once
 #include <vector>
+#include <SFML/Graphics.hpp>
+#include <memory>
+#include <iostream>
+#include <string>
+#include<map>
+#include<algorithm>
 enum class Color { White, Black };
 
 
@@ -27,7 +33,6 @@ public:
     virtual ~Piece() = default;
 
     Color getColor() const { return color; }
-
 
     virtual char getSymbol() const = 0;
     virtual std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const = 0;

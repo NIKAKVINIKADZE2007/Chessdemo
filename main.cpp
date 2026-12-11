@@ -1,6 +1,6 @@
 #include "board.h"
-#include <iostream>
-#include <string>
+
+
 
 Pos parseSquare(char file, char rank) {
     return Pos{8 - (rank - '0'), file - 'a'};

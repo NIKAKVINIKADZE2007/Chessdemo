@@ -76,6 +76,16 @@ void Board::printBoard(){
     window.create(sf::VideoMode({1200, 800}), "Chess SFML");
 
     Pos selectedSquare{-1, -1};
+
+   
+    sf::RectangleShape square({TILE_SIZE, TILE_SIZE});
+    sf::CircleShape moveMarker(TILE_SIZE / 4);
+    moveMarker.setFillColor({70, 135, 85, 190});
+
+    bool gameOver = false;
+    std::string gameOverMessage;
+    sf::Font font;
+    const bool fontLoaded = font.openFromFile("C:/Windows/Fonts/arial.ttf");
     while (window.isOpen()) {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
@@ -84,6 +94,8 @@ void Board::printBoard(){
 
             if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                 if (mouse->button == sf::Mouse::Button::Left) {
+                    if (gameOver) continue;
+
                     int x = mouse->position.x;
                     int y = mouse->position.y;
                     if (x < 200 || x >= 200 + 8 * TILE_SIZE ||
@@ -95,15 +107,30 @@ void Board::printBoard(){
                     int row = y / static_cast<int>(TILE_SIZE);
                     Pos clicked{row, col};
 
-                    if (selectedSquare.row==-1){
-                        if (this->hasColorAt(clicked,this->getTurn())){
-                            selectedSquare=clicked;
-                            std::cout<<"selected"<<selectedSquare.row;
+                    if (this->hasColorAt(clicked, this->getTurn())) {
+                        selectedSquare = clicked;
+                        selectedPiece = grid[row][col].get();
+                        selectedPiecePos = clicked;
+                        selectedMoves = getLegalMoves(selectedPiecePos);
+                    } else if (selectedSquare.row != -1) {
+                        bool moveSucceeded = this->movePiece(selectedSquare, clicked);
+                        selectedSquare = {-1, -1};
+                        selectedPiece = nullptr;
+                        selectedPiecePos = {-1, -1};
+                        selectedMoves.clear();
+
+                        if (moveSucceeded) {
+                            Color sideToMove = this->getTurn();
+                            if (this->isCheckmate(sideToMove)) {
+                                gameOverMessage = sideToMove == Color::White
+                                    ? "Black wins by checkmate!"
+                                    : "White wins by checkmate!";
+                                gameOver = true;
+                            } else if (this->isStalemate(sideToMove)) {
+                                gameOverMessage = "Game over: stalemate";
+                                gameOver = true;
+                            }
                         }
-                    }else{
-                        std::cout<<"selected 2";
-                        this->movePiece(selectedSquare,clicked);
-                        selectedSquare={-1,-1};
                     }
                 }
             }
@@ -112,27 +139,16 @@ void Board::printBoard(){
         window.clear(sf::Color(40, 40, 40));
         for (int r=0;r<8;r++){
             for (int c=0;c<8;c++){
-                drawSquare({r,c});
+                drawSquare({r,c}, square, moveMarker);
             }
         }
 
-        
+        if (gameOver) {
+            showCheckMateBanner(gameOverMessage, font, fontLoaded);
+        }
 
         window.display();
     }
-    for (int r = 0; r < 8; ++r) {
-        std::cout << (8 - r) << "  ";
-        for (int c = 0; c < 8; ++c) {
-            if (grid[r][c]) {
-
-                std::cout << grid[r][c]->getSymbol() << ' ';
-            } else {
-                std::cout << ". ";
-            }
-        }
-        std::cout << "\n";
-    }
-    std::cout << "\n   a b c d e f g h\n\n";
 }
 
 bool Board::movePiece(Pos from,Pos to){
@@ -164,9 +180,30 @@ bool Board::movePiece(Pos from,Pos to){
     }
 
     currentTurn = (currentTurn == Color::White) ? Color::Black : Color::White;
+    selectedPiece=nullptr;
+    selectedPiecePos={-1,-1};
+    selectedMoves.clear();
+
+
+
     return true;
 }
 
+
+void Board::showCheckMateBanner(const std::string& messageText, const sf::Font& font, bool fontLoaded) {
+    sf::RectangleShape panel({600.f, 180.f});
+    panel.setPosition({300.f, 310.f});
+    panel.setFillColor({25, 30, 35, 235});
+    window.draw(panel);
+
+    if (!fontLoaded) return;
+
+    sf::Text message(font, messageText, 36);
+    message.setFillColor(sf::Color::White);
+    const float textWidth = message.getLocalBounds().size.x;
+    message.setPosition({600.f - textWidth / 2.f, 375.f});
+    window.draw(message);
+}
 
 
 bool Board::isCheck(Color kingColor)const{
@@ -251,6 +288,28 @@ bool Board::isCheck(Color kingColor)const{
     return false;
 }
 
+std::vector<Pos> Board::getLegalMoves(Pos from) {
+    std::vector<Pos> legalMoves;
+    if (!isInside(from) || isEmpty(from)) return legalMoves;
+
+    Piece* piece = grid[from.row][from.col].get();
+    Color movingColor = piece->getColor();
+    for (Pos to : piece->getPseudoLegalMoves(from, *this)) {
+        if (!isEmpty(to) && std::toupper(grid[to.row][to.col]->getSymbol()) == 'K') {
+            continue;
+        }
+
+        std::unique_ptr<Piece> capturedPiece = std::move(grid[to.row][to.col]);
+        grid[to.row][to.col] = std::move(grid[from.row][from.col]);
+        bool leavesKingSafe = !isCheck(movingColor);
+        grid[from.row][from.col] = std::move(grid[to.row][to.col]);
+        grid[to.row][to.col] = std::move(capturedPiece);
+
+        if (leavesKingSafe) legalMoves.push_back(to);
+    }
+    return legalMoves;
+}
+
 
 bool Board::hasLegalMove(Color color){
     for (int r=0;r<8;r++){
@@ -285,6 +344,10 @@ bool Board::isCheckmate(Color c){
     return isCheck(c) && !hasLegalMove(c);
 }
 
+bool Board::isStalemate(Color c){
+    return !isCheck(c) && !hasLegalMove(c);
+}
+
 
 
 char Board::getPieceAt(Pos p) const{
@@ -293,13 +356,20 @@ char Board::getPieceAt(Pos p) const{
 }
 
 
-void Board::drawSquare(Pos pos){
-    sf::RectangleShape square({TILE_SIZE, TILE_SIZE});
+void Board::drawSquare(Pos pos, sf::RectangleShape& square, sf::CircleShape& moveMarker){
     square.setFillColor((pos.row + pos.col) % 2 == 0 ? lightSquare : darkSquare);
     square.setPosition({200 + pos.col * TILE_SIZE, pos.row * TILE_SIZE});
-    this->window.draw(square);
+    window.draw(square);
 
     char sym=this->getPieceAt(pos);
+
+    if (selectedPiece!=nullptr){
+        if (std::find(selectedMoves.begin(), selectedMoves.end(), pos) != selectedMoves.end()){
+            moveMarker.setPosition({200 + pos.col * TILE_SIZE + TILE_SIZE / 4,
+                                    pos.row * TILE_SIZE + TILE_SIZE / 4});
+            this->window.draw(moveMarker);
+        }
+    }
 
     if (sym=='.') return;
     sf::Sprite sprite(textures.at(sym));

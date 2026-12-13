@@ -1,7 +1,7 @@
 #include"piece.h"
 #include "board.h"
 
-Pawn::Pawn(Color c) : Piece(c) {}
+Pawn::Pawn(Color c,int value) : Piece(c,value) {}
 
 char Pawn::getSymbol() const{
     return (this->color==Color::White) ? 'P' : 'p';
@@ -30,7 +30,7 @@ std::vector<Pos> Pawn::getPseudoLegalMoves(Pos from, const Board& board) const{
     return moves;
 }
 
-Rook::Rook(Color c) : Piece(c) {}
+Rook::Rook(Color c,int value) : Piece(c,value) {}
 
 
 char Rook::getSymbol() const{
@@ -63,7 +63,7 @@ char Knight::getSymbol() const{
 }
 
 
-Knight::Knight(Color c) : Piece(c) {}
+Knight::Knight(Color c,int value) : Piece(c,value) {}
 
 
 std::vector<Pos> Knight::getPseudoLegalMoves(Pos from,const Board& board) const {
@@ -82,7 +82,7 @@ char Bishop::getSymbol() const{
 }
 
 
-Bishop::Bishop(Color c) : Piece(c) {}
+Bishop::Bishop(Color c,int value) : Piece(c,value) {}
 
 std::vector<Pos> Bishop::getPseudoLegalMoves(Pos from,const Board& board) const {
      std::vector<Pos> moves;
@@ -108,7 +108,7 @@ char Queen::getSymbol() const{
     return (this->color==Color::White) ? 'Q' : 'q';
 }
 
-Queen::Queen(Color c) : Piece(c) {}
+Queen::Queen(Color c,int value) : Piece(c,value) {}
 
 
 std::vector<Pos> Queen::getPseudoLegalMoves(Pos from, const Board& board) const {
@@ -138,7 +138,7 @@ char King::getSymbol() const{
     return (this->color==Color::White) ? 'K' : 'k';
 }
 
-King::King(Color c) : Piece(c) {}
+King::King(Color c,int value) : Piece(c,value) {}
 
 
 

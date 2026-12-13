@@ -19,6 +19,10 @@ public:
     Piece* selectedPiece=nullptr;
     Pos selectedPiecePos{-1,-1};
     std::vector<Pos> selectedMoves;
+
+
+    std::vector<std::unique_ptr<Piece>> capturedByWhite;
+    std::vector<std::unique_ptr<Piece>> capturedByBlack;
     
 
     bool isCheckmate(Color c);
@@ -40,5 +44,6 @@ public:
     void printBoard();
     void drawSquare(Pos p, sf::RectangleShape& square, sf::CircleShape& moveMarker);
     bool movePiece(Pos from, Pos to);
+    void drawCapturedPieces();
 };
 

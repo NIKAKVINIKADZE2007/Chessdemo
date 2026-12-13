@@ -25,11 +25,12 @@ protected:
     Color color;
 
 public:
-    Piece(Color c) {
+    Piece(Color c,int value) {
         this->color=c;
+        this->value=value;
     }
     
-    // Crucial in C++: always include a virtual destructor in a base class
+    int value;
     virtual ~Piece() = default;
 
     Color getColor() const { return color; }

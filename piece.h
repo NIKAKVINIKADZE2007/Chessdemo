@@ -4,7 +4,7 @@ class Board;
 
 class Pawn:public Piece{
 public:
-    Pawn(Color c);
+    Pawn(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 
@@ -13,7 +13,7 @@ public:
 
 class Knight:public Piece{
 public:
-    Knight(Color c);
+    Knight(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 };
@@ -21,7 +21,7 @@ public:
 
 class Rook:public Piece{
 public:
-    Rook(Color c);
+    Rook(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 
@@ -30,14 +30,14 @@ public:
 
 class Queen:public Piece{
 public:
-    Queen(Color c);
+    Queen(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 };
 
 class Bishop : public Piece {
 public:
-    Bishop(Color c);
+    Bishop(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 };
@@ -45,7 +45,7 @@ public:
 
 class King : public Piece {
 public:
-    King(Color c);
+    King(Color c,int value);
     char getSymbol() const override;
     std::vector<Pos> getPseudoLegalMoves(Pos from, const Board& board) const override;
 };

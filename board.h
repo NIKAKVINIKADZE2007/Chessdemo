@@ -40,6 +40,7 @@ public:
     
 
     void showCheckMateBanner(const std::string& message, const sf::Font& font, bool fontLoaded);
+    char showPromotionOptions(Color color);
     void setupBoard();
     void printBoard();
     void drawSquare(Pos p, sf::RectangleShape& square, sf::CircleShape& moveMarker);

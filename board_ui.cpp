@@ -32,19 +32,35 @@ void Board::printBoard(){
                 window.close();
             }
 
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                if (key->code == sf::Keyboard::Key::F) {
+                    boardFlipped = !boardFlipped;
+                }
+            }
+
             if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                 if (mouse->button == sf::Mouse::Button::Left) {
+                    const int x = mouse->position.x;
+                    const int y = mouse->position.y;
+                    if (gameOver && x >= 1020 && x < 1180 && y >= 70 && y < 126) {
+                        restartGame();
+                        gameOver = false;
+                        gameOverMessage.clear();
+                        selectedSquare = {-1, -1};
+                        continue;
+                    }
+
                     if (gameOver) continue;
 
-                    int x = mouse->position.x;
-                    int y = mouse->position.y;
                     if (x < 200 || x >= 200 + 8 * TILE_SIZE ||
                         y < 0 || y >= 8 * TILE_SIZE) {
                         continue;
                     }
 
-                    int col = (x - 200) / static_cast<int>(TILE_SIZE);
-                    int row = y / static_cast<int>(TILE_SIZE);
+                    int screenCol = (x - 200) / static_cast<int>(TILE_SIZE);
+                    int screenRow = y / static_cast<int>(TILE_SIZE);
+                    int col = boardFlipped ? 7 - screenCol : screenCol;
+                    int row = boardFlipped ? 7 - screenRow : screenRow;
                     Pos clicked{row, col};
 
                     if (this->hasColorAt(clicked, this->getTurn())) {
@@ -84,8 +100,17 @@ void Board::printBoard(){
         }
         drawCapturedPieces();
 
+        if (fontLoaded) {
+            sf::Text flipHint(font, "Press F to flip board", 16);
+            flipHint.setFillColor(sf::Color::White);
+            flipHint.setPosition({1015.f, 145.f});
+            window.draw(flipHint);
+        }
+
         if (gameOver) {
             showCheckMateBanner(gameOverMessage, font, fontLoaded);
+            drawRestartOption(fontLoaded, font);
+
         }
 
 
@@ -114,7 +139,9 @@ char Board::showPromotionOptions(Color color) {
             for (int c = 0; c < 8; ++c) {
                 sf::RectangleShape square({TILE_SIZE, TILE_SIZE});
                 square.setFillColor((r + c) % 2 == 0 ? lightSquare : darkSquare);
-                square.setPosition({200.f + c * TILE_SIZE, r * TILE_SIZE});
+                const int screenRow = boardFlipped ? 7 - r : r;
+                const int screenCol = boardFlipped ? 7 - c : c;
+                square.setPosition({200.f + screenCol * TILE_SIZE, screenRow * TILE_SIZE});
                 window.draw(square);
 
                 const char symbol = getPieceAt({r, c});
@@ -122,7 +149,7 @@ char Board::showPromotionOptions(Color color) {
                 sf::Sprite sprite(textures.at(symbol));
                 const sf::Vector2u size = textures.at(symbol).getSize();
                 sprite.setScale({TILE_SIZE / size.x, TILE_SIZE / size.y});
-                sprite.setPosition({200.f + c * TILE_SIZE, r * TILE_SIZE});
+                sprite.setPosition({200.f + screenCol * TILE_SIZE, screenRow * TILE_SIZE});
                 window.draw(sprite);
             }
         }
@@ -181,16 +208,18 @@ void Board::showCheckMateBanner(const std::string& messageText, const sf::Font& 
 
 
 void Board::drawSquare(Pos pos, sf::RectangleShape& square, sf::CircleShape& moveMarker){
+    const int screenRow = boardFlipped ? 7 - pos.row : pos.row;
+    const int screenCol = boardFlipped ? 7 - pos.col : pos.col;
     square.setFillColor((pos.row + pos.col) % 2 == 0 ? lightSquare : darkSquare);
-    square.setPosition({200 + pos.col * TILE_SIZE, pos.row * TILE_SIZE});
+    square.setPosition({200 + screenCol * TILE_SIZE, screenRow * TILE_SIZE});
     window.draw(square);
 
     char sym=this->getPieceAt(pos);
 
     if (selectedPiece!=nullptr){
         if (std::find(selectedMoves.begin(), selectedMoves.end(), pos) != selectedMoves.end()){
-            moveMarker.setPosition({200 + pos.col * TILE_SIZE + TILE_SIZE / 4,
-                                    pos.row * TILE_SIZE + TILE_SIZE / 4});
+            moveMarker.setPosition({200 + screenCol * TILE_SIZE + TILE_SIZE / 4,
+                                    screenRow * TILE_SIZE + TILE_SIZE / 4});
             this->window.draw(moveMarker);
         }
     }
@@ -199,7 +228,7 @@ void Board::drawSquare(Pos pos, sf::RectangleShape& square, sf::CircleShape& mov
     sf::Sprite sprite(textures.at(sym));
     sf::Vector2u texSize = textures.at(sym).getSize();
     sprite.setScale({TILE_SIZE / texSize.x, TILE_SIZE / texSize.y});
-    sprite.setPosition({200 + pos.col * TILE_SIZE, pos.row * TILE_SIZE});
+    sprite.setPosition({200 + screenCol * TILE_SIZE, screenRow * TILE_SIZE});
     window.draw(sprite);
 
 }
@@ -241,4 +270,26 @@ bool Board::loadPiaces(){
     }
     return true;
 
+}
+
+
+void Board::drawRestartOption(bool fontLoaded, const sf::Font& font) {
+    sf::RectangleShape restartButton({160.f, 56.f});
+    restartButton.setPosition({1020.f, 70.f});
+    restartButton.setFillColor({65, 110, 82});
+    restartButton.setOutlineColor({210, 225, 215});
+    restartButton.setOutlineThickness(2.f);
+
+
+    window.draw(restartButton);
+    if (fontLoaded) {
+        sf::Text restartLabel(font, "Restart", 24);
+        restartLabel.setFillColor(sf::Color::White);
+        const auto bounds = restartLabel.getLocalBounds();
+        restartLabel.setPosition({
+            restartButton.getPosition().x + (restartButton.getSize().x - bounds.size.x) / 2.f - bounds.position.x,
+            restartButton.getPosition().y + (restartButton.getSize().y - bounds.size.y) / 2.f - bounds.position.y
+        });
+        window.draw(restartLabel);
+    }
 }

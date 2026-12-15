@@ -51,6 +51,16 @@ Board::Board() {
     setupBoard();
 }
 
+void Board::restartGame() {
+    capturedByWhite.clear();
+    capturedByBlack.clear();
+    currentTurn = Color::White;
+    selectedPiece = nullptr;
+    selectedPiecePos = {-1, -1};
+    selectedMoves.clear();
+    setupBoard();
+}
+
 
 bool Board::movePiece(Pos from,Pos to){
     if (!this->isInside(from) || !this->isInside(to) || this->isEmpty(from)) return false;

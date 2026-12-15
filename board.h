@@ -7,6 +7,7 @@ class Board {
 private:
     std::unique_ptr<Piece> grid[8][8];
     Color currentTurn = Color::White;
+    bool boardFlipped = false;
 
 public:
     Board();
@@ -42,6 +43,8 @@ public:
     void showCheckMateBanner(const std::string& message, const sf::Font& font, bool fontLoaded);
     char showPromotionOptions(Color color);
     void setupBoard();
+    void restartGame();
+    void drawRestartOption(bool fontLoaded, const sf::Font& font);
     void printBoard();
     void drawSquare(Pos p, sf::RectangleShape& square, sf::CircleShape& moveMarker);
     bool movePiece(Pos from, Pos to);
